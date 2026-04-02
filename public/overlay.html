@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Artifact Hunt Overlay</title>
+    <link rel="stylesheet" href="/overlay.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <div class="scanlines"></div>
+      <header class="topbar frame">
+        <div class="brand">
+          <span class="prompt">&gt;</span>
+          <span>ARTIFACT_HUNT v0.2</span>
+        </div>
+        <div class="statusline" id="statusline">BOOTING OVERLAY...</div>
+      </header>
+
+      <main class="grid">
+        <section class="frame hero">
+          <pre id="heroAscii" class="ascii">
+   ___      _   _  __           _      _     _   _             _
+  / _ | ___| |_(_)/ _|__ _  ___| |_   | |__ (_) | |_  ___  ___| |_
+ / __ |/ _ \  _| |  _/ _` |/ _ \  _|  | '_ \| | | ' \/ _ \/ _ \  _|
+/_/ |_/ .__/\__|_|_| \__,_|\___/\__|  |_.__/|_| |_||_\___/\___/\__|
+      |_|
+          </pre>
+          <div class="heroCopy">
+            <div class="title">LIVE CHAT RELIC TERMINAL</div>
+            <div class="subtitle">Viewers type <strong>!artifact</strong> and pull bugs, algos, memes.</div>
+          </div>
+        </section>
+
+        <section class="frame metrics">
+          <div class="sectionTitle">[ WORLD STATUS ]</div>
+          <div class="metricRow" id="metrics"></div>
+        </section>
+
+        <section class="frame feed">
+          <div class="sectionTitle">[ LIVE FEED ]</div>
+          <div class="feedList" id="feed"></div>
+        </section>
+
+        <section class="frame leaderboard">
+          <div class="sectionTitle">[ LEADERBOARD ]</div>
+          <div class="leaderboardList" id="leaderboard"></div>
+        </section>
+
+        <section class="frame rarity">
+          <div class="sectionTitle">[ DROP TABLE ]</div>
+          <div class="rarityTable" id="rarity"></div>
+        </section>
+
+        <section class="frame collector">
+          <div class="sectionTitle">[ TOP COLLECTOR ]</div>
+          <div class="collectorBox" id="collector"></div>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="/overlay.js"></script>
+  </body>
+</html>
+
