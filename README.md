@@ -1,64 +1,66 @@
-# Artifact Hunt for Twitch Chat
+# Artifact Hunt для Twitch-чата
 
-`Artifact Hunt` is a Twitch chat mini-game inspired by fishing mechanics. Viewers type `!artifact` and pull tech-themed artifacts with different rarity levels: bugs, algorithms, and developer memes.
+`Artifact Hunt` это чат-игра для Twitch в духе "рыбалки", но с айтишной тематикой. Зрители пишут `!artifact` и вытягивают артефакты разной редкости: баги, алгоритмы и мемы для разработчиков.
 
-It now also includes a stream-ready ASCII/console-style web overlay for viewers.
+В проекте уже есть ASCII/console-style overlay для показа зрителям в браузере или через OBS.
 
-The project already includes:
+## Что уже реализовано
 
-- a working game engine with cooldowns, rarity rolls, duplicate handling, score, fragments, and leaderboard
-- JSON persistence without an external database
-- a local simulator for balancing the game before connecting Twitch
-- a Twitch transport based on EventSub WebSocket for reading chat and the Send Chat Message API for replying
-- a web overlay with live feed, leaderboard, world stats, and rarity table
-- architecture notes and a staged implementation roadmap
+- игровое ядро с кулдауном, весами редкости, очками, дубликатами и фрагментами
+- JSON-хранилище без отдельной базы данных
+- локальный симулятор для балансировки без Twitch
+- Twitch-транспорт на EventSub WebSocket и Send Chat Message API
+- web overlay в терминальном ASCII-стиле
+- архитектурная документация и roadmap по этапам
 
-## Core loop
+## Игровой цикл
 
-1. A viewer sends `!artifact`.
-2. The engine rolls a rarity using weighted odds.
-3. It picks an artifact from the corresponding pool.
-4. A first-time find grants score.
-5. A duplicate grants fragments and a smaller score gain.
+1. Зритель пишет `!artifact`.
+2. Движок роллит редкость по весам.
+3. Из нужного пула выбирается артефакт.
+4. Если артефакт выпал впервые, игрок получает полную награду в очках.
+5. Если это дубликат, игрок получает фрагменты и меньшую награду.
 
-This makes the game collectible, easy to understand in chat, and expandable into future systems like crafting, boss events, channel buffs, and seasonal resets.
+Эта схема простая для чата, хорошо читается на стриме и легко расширяется в сторону крафта, событий, сетов и сезонной прогрессии.
 
-## Commands
+## Команды
 
-- `!artifact` - pull a new artifact
-- `!artifact bag [user]` - show collection summary
-- `!artifact top` - show the top 5 players
-- `!artifact stats` - show global statistics
-- `!artifact inspect <name>` - show info about one artifact
-- `!artifact help` - show command help
+- `!artifact` - сделать пулл артефакта
+- `!artifact bag [user]` - показать сводку по коллекции игрока
+- `!artifact top` - показать топ-5 игроков
+- `!artifact stats` - показать мировую статистику
+- `!artifact inspect <name>` - показать описание артефакта
+- `!artifact help` - показать список команд
 
-## Quick start
+## Быстрый старт
 
-### 1. Install dependencies
+### 1. Установка зависимостей
 
 ```bash
 npm install
 ```
 
-### 2. Run local simulator
+### 2. Локальный запуск
 
-```bash
-npm run simulate
-```
-
-Run the overlay in a second terminal:
+В одном терминале запусти overlay:
 
 ```bash
 npm run overlay
 ```
 
-Then open:
+Во втором терминале запусти симулятор:
+
+```bash
+npm run simulate
+```
+
+Потом открой в браузере:
 
 ```text
 http://localhost:3210/overlay
 ```
 
-Examples:
+Примеры команд в симуляторе:
 
 ```text
 alice !artifact
@@ -67,9 +69,9 @@ alice !artifact bag
 !artifact top
 ```
 
-### 3. Configure Twitch
+### 3. Подключение к Twitch
 
-Copy `.env.example` to `.env` and fill the variables:
+Создай `.env` на основе `.env.example` и заполни переменные:
 
 ```bash
 TWITCH_CLIENT_ID=...
@@ -82,73 +84,117 @@ OVERLAY_HOST=0.0.0.0
 OVERLAY_PORT=3210
 ```
 
-Then start the bot:
+После этого запусти бота:
 
 ```bash
 npm run dev
 ```
 
-## Twitch integration notes
+## Overlay для зрителей
 
-The implementation is based on the current Twitch recommendation for chat bots:
+Overlay показывает:
 
-- receive chat through EventSub WebSocket
-- send responses through the Send Chat Message API
+- последние дропы
+- лидерборд
+- мировую статистику
+- распределение дропов по редкости
+- топ-коллекционера
 
-Official references:
+Для OBS используй `Browser Source` и URL:
+
+```text
+http://localhost:3210/overlay
+```
+
+Рекомендуемый размер источника:
+
+```text
+1920x1080
+```
+
+## Интеграция с Twitch
+
+Реализация опирается на актуальный рекомендованный Twitch-подход:
+
+- получение сообщений чата через EventSub WebSocket
+- отправка ответов через Send Chat Message API
+
+Официальные источники:
 
 - https://dev.twitch.tv/docs/chat/chatbot-guide/
 - https://dev.twitch.tv/docs/chat/authenticating/
 - https://dev.twitch.tv/docs/eventsub/websocket-reference/
 - https://dev.twitch.tv/docs/irc/chat-commands
 
-For this bot you should use a user access token that can read and write chat for the bot account. Depending on your auth flow, Twitch may also require bot-related scopes for some setups. The code validates the token on startup and then subscribes to `channel.chat.message`.
+На старте код валидирует токен и затем подписывается на событие `channel.chat.message`.
 
-## Project structure
+## Структура проекта
 
 ```text
 src/
-  artifacts/    Artifact catalog and rarity rules
-  game/         Domain logic, RNG, persistence
-  twitch/       Twitch API and EventSub transport
-  config.ts     Environment loading
-  index.ts      Twitch bot entry point
-  local-sim.ts  Local simulator entry point
+  artifacts/    Каталог артефактов и правила редкости
+  game/         Доменная логика, RNG, персист
+  twitch/       Twitch API и EventSub transport
+  ui/           Подготовка данных и HTTP overlay server
+  config.ts     Загрузка конфигурации
+  index.ts      Основной entry point бота
+  overlay.ts    Отдельный запуск overlay
+  local-sim.ts  Локальный симулятор
+public/
+  overlay.*     UI для зрителей
 docs/
   architecture.md
   stages.md
+  guide.md
 test/
   engine.test.ts
 ```
 
-## Current MVP status
+## Текущее состояние MVP
 
-Implemented now:
+Реализовано сейчас:
 
-- artifact catalog with six rarity levels
-- collection, duplicate, score, fragment, and leaderboard mechanics
-- local JSON storage
-- local simulator
-- Twitch EventSub + chat reply adapter
-- ASCII/terminal-style overlay for OBS or browser display
-- tests for the main game flow
+- каталог артефактов с шестью уровнями редкости
+- инвентарь, очки, фрагменты, дубликаты и лидерборд
+- локальное JSON-хранилище
+- Twitch-адаптер
+- ASCII overlay для браузера и OBS
+- тесты на основной игровой цикл
 
-Planned next:
+Следующие логичные шаги:
 
-- crafting from fragments
-- channel-wide events and jackpots
-- moderator/admin commands
-- anti-spam and observability improvements
-- migrations from JSON storage to Redis/PostgreSQL if needed
+- крафт из фрагментов
+- world events и джекпоты
+- модераторские команды
+- антиспам и наблюдаемость
+- перенос состояния в Redis/PostgreSQL при росте нагрузки
 
-## Verification
+## Проверка
 
 ```bash
 npm run check
 ```
 
-## Documentation
+## Документация
 
-- [Architecture](docs/architecture.md)
-- [Stages](docs/stages.md)
-- [Usage Guide](docs/guide.md)
+- [Архитектура](docs/architecture.md)
+- [Этапы реализации](docs/stages.md)
+- [Гайд по использованию](docs/guide.md)
+
+## Лицензия
+
+Проект распространяется по лицензии `GNU AGPL-3.0-or-later`.
+
+Это более жесткая copyleft-лицензия, чем MIT:
+
+- при распространении модификаций нужно сохранять лицензию и уведомления об авторстве
+- при запуске модифицированной сетевой версии требуется предоставлять исходный код пользователям этого сервиса
+- производные версии должны распространяться на тех же условиях
+
+См. файлы:
+
+- [LICENSE](LICENSE)
+- [NOTICE](NOTICE)
+- [AUTHORS.md](AUTHORS.md)
+
+Оригинальный автор проекта: `elar1s`.

@@ -12,8 +12,8 @@
     "check": "npm run build && npm test"
   },
   "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "author": "elar1s",
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "dependencies": {
     "dotenv": "^17.4.0"
